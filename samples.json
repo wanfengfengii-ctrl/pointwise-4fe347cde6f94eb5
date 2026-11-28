@@ -1,0 +1,4 @@
+[
+  {"paper_id":"lesson-normal","limits":{"left":6,"right":6},"draft_id":"standard","base_grids":5,"supplement_zone":"right","supplement_grids":2},
+  {"paper_id":"lesson-amend","limits":{"left":6,"right":6},"draft_id":"standard","base_grids":5,"supplement_zone":"left","supplement_grids":2}
+]
