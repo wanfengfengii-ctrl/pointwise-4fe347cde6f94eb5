@@ -52,7 +52,7 @@ def submit_amendment(ledger, review, paper_id, issue_id, amendment_id, supplemen
 
 def _verdict(current, recipe, evidence):
     if evidence is None:
-        return 'approved', 'compatible_remaining_choices'
+        return 'pending', 'awaiting_desk'
     if (evidence['paper_id'], evidence['issue_id'], evidence['amendment_id']) != (
             current.paper_id, current.issue_id, current.amendment_id):
         raise Problem(409, 'review_binding', '桌端核实事实与改签单不一致')

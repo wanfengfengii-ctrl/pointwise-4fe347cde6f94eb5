@@ -55,7 +55,8 @@ class WorksheetHandler(LocalHandler):
                 with journal.read_transaction() as db:
                     receipt = replay_action(db, journal, form)
                 if receipt is None:
-                    receipt = submit_action(journal, self._context(paper_id), form)
+                    receipt = submit_action(journal, self._context(paper_id),
+                                            lambda: self._context(paper_id), form)
                 self.send_html(render_action_result(receipt=receipt))
             elif route == '/desk/review':
                 self.send_json(review_amendment(journal, self.json_body()))

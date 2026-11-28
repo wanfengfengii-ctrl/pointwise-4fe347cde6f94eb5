@@ -49,12 +49,10 @@ def _record(db, journal, context, operation_id, stage, terms, previous, submitte
 
 
 def record_base_exposure(db, journal, claim, context, zone):
-    originally_offered = any(choice['base_zone'] == zone and choice['feasible']
-                             for choice in context['recipe']['choices'])
-    if not originally_offered:
-        choice = next(choice for choice in read_choice_state(db, journal, context) if choice.zone == zone)
-        if choice.status != 'available':
-            raise Problem(409, 'choice_unavailable', '该分区当前不能首次底曝')
+    choice = next(choice for choice in read_choice_state(db, journal, context) if choice.zone == zone)
+    if choice.status != 'available':
+        code = 'choice_abandoned' if choice.status == 'abandoned' else 'choice_unavailable'
+        raise Problem(409, code, '该分区当前不能首次底曝')
     terms = SupplementTerms(zone, context['recipe']['base_grids'], 'issue', claim.issue_id)
     return _record(db, journal, context, claim.base_operation, 'base', terms, [], '')
 

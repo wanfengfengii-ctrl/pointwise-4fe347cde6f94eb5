@@ -43,7 +43,7 @@ def replay_action(db, journal, form):
     return None
 
 
-def submit_action(journal, context, form):
+def submit_action(journal, context, refresh, form):
     with journal.write_transaction() as db:
         receipt = replay_action(db, journal, form)
         if receipt is not None:
@@ -54,9 +54,11 @@ def submit_action(journal, context, form):
         require_issue_binding(claim, context)
         if form.operation_id != claim.operation_for(form.action, form.zone):
             raise Problem(409, 'action_binding', '操作号与该试纸的动作不符')
-        observe_amendment(db, journal, context)
+        current = refresh()
+        require_issue_binding(claim, current)
+        observe_amendment(db, journal, current)
         if form.action == 'base':
-            return record_base_exposure(db, journal, claim, context, form.zone)
+            return record_base_exposure(db, journal, claim, current, form.zone)
         if form.action == 'abandon':
-            return abandon_choice(db, journal, claim, context, form.zone, form.operation_id)
-        return record_supplement_exposure(db, journal, claim, context, form.zone, form.source)
+            return abandon_choice(db, journal, claim, current, form.zone, form.operation_id)
+        return record_supplement_exposure(db, journal, claim, current, form.zone, form.source)
